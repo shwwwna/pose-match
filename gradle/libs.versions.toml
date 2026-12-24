@@ -5,7 +5,9 @@ compose-bom = "2025.11.01"
 activity-compose = "1.11.0"
 core-ktx = "1.17.0"
 camerax = "1.7.0"
+guava = "33.2.1-android"
 junit = "4.13.2"
+exifinterface = "1.4.2"
 robolectric = "4.18.1"
 android-compileSdk = "36"
 android-targetSdk = "36"
@@ -20,7 +22,9 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 junit = { module = "junit:junit", version.ref = "junit" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 [plugins]

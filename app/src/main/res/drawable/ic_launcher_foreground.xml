@@ -1,0 +1,28 @@
+<!-- A figure in a viewfinder, with its faint reference behind it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M32,42v-10h10 M66,32h10v10 M76,66v10h-10 M42,76h-10v-10"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <group android:translateX="5">
+        <path
+            android:pathData="M54,41m-4.5,0a4.5,4.5 0 1 1 9,0a4.5,4.5 0 1 1 -9,0 M54,50v10 M43,44l11,7l11,-7 M54,60l-6,11 M54,60l6,11"
+            android:strokeAlpha="0.55"
+            android:strokeColor="#FFFF8A5C"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+    <path
+        android:pathData="M51,41m-4.5,0a4.5,4.5 0 1 1 9,0a4.5,4.5 0 1 1 -9,0 M51,50v10 M40,44l11,7l11,-7 M51,60l-6,11 M51,60l6,11"
+        android:strokeColor="#FFFF8A5C"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

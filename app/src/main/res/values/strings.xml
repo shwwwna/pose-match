@@ -1,4 +1,52 @@
 <resources>
     <string name="app_name">Pose Match</string>
-    <string name="placeholder">Nothing here yet. See HANDOFF.md.</string>
+
+    <string name="permission_title">Pose Match needs the camera</string>
+    <string name="permission_reason">It shows your reference photo over the live camera picture, so you can copy the pose. Photos and references stay on this phone. The app has no internet access.</string>
+    <string name="permission_refused">Camera access is off. Turn it on in Settings, under Permissions.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="ask_again">Ask again</string>
+
+    <string name="pick_reference">Pick a reference photo</string>
+    <string name="reference_over_camera">Reference photo over the camera</string>
+    <string name="mode_adjusting">Moving the reference</string>
+    <string name="mode_locked">Reference locked · Zoom %1$s×</string>
+    <string name="zoom">Zoom %1$s×</string>
+    <string name="camera_unavailable">The camera isn\'t available. Another app may be using it, or camera access may be turned off for the whole phone.</string>
+    <string name="saved">Photo saved</string>
+    <string name="photo_failed">The photo wasn\'t saved. Check the free space on your phone and try again.</string>
+    <string name="reference_failed">That picture can\'t be opened. Try another one.</string>
+
+    <string name="hide">Hold to hide</string>
+    <string name="opacity">Reference opacity</string>
+    <string name="lock">Lock</string>
+    <string name="unlock">Unlock</string>
+    <string name="flip">Flip</string>
+    <string name="reset">Reset</string>
+    <string name="timer_off">Timer off</string>
+    <string name="timer_seconds">Timer %1$d s</string>
+    <string name="switch_camera">Switch</string>
+    <string name="take_photo">Take photo</string>
+    <string name="stop_timer">Stop timer</string>
+    <string name="compare">Compare</string>
+    <string name="reference">Reference</string>
+
+    <string name="references">References</string>
+    <string name="choose_photo">Choose a photo</string>
+    <string name="no_reference">No reference</string>
+    <string name="recent_reference">Recent reference %1$d</string>
+    <string name="remove_reference">Remove recent reference %1$d</string>
+    <string name="references_private">These are copies. Removing one doesn\'t touch the original photo.</string>
+
+    <string name="back_to_camera">Back to the camera</string>
+    <string name="your_photo">Your photo</string>
+    <string name="side_by_side">Side by side</string>
+    <string name="switch_between">Switch between</string>
+    <string name="hold_for_reference">Hold the photo to see the reference</string>
+    <string name="save_pair">Save both as one image</string>
+    <string name="pair_is_saved">Saved to gallery</string>
+    <string name="pair_saved">Pair saved to your gallery</string>
+    <string name="pair_failed">The pair wasn\'t saved. Check the free space on your phone and try again.</string>
+    <string name="compare_without_reference">This photo was taken without a reference.</string>
 </resources>
