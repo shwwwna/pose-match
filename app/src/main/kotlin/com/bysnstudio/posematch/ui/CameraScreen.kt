@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -100,9 +101,9 @@ fun CameraScreen(model: PoseViewModel, liveView: @Composable (Modifier) -> Unit)
     val display = displayRotation()
     val upright = uprightAngle(model.deviceRotation, display)
     // Icons turn the short way round, so the target keeps counting past 180 instead of jumping back.
-    val turn = remember { mutableStateOf(upright) }
-    LaunchedEffect(upright) { turn.value += normalizeDegrees(upright - turn.value) }
-    val iconAngle by animateFloatAsState(turn.value, label = "icon angle")
+    var turn by remember { mutableFloatStateOf(upright) }
+    LaunchedEffect(upright) { turn += normalizeDegrees(upright - turn) }
+    val iconAngle by animateFloatAsState(turn, label = "icon angle")
 
     val frame: @Composable (Modifier) -> Unit = { modifier ->
         BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {

@@ -2,7 +2,13 @@
 
 An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing.
 
-> **Status:** not built yet. This repo holds a starter app that compiles and the plan in [HANDOFF.md](HANDOFF.md).
+> **Status:** works on an emulator, not yet tried on a real phone. The plan is in [HANDOFF.md](HANDOFF.md).
+
+- Pick a reference, or share one in from another app. Drag, pinch and twist it into place, then lock it.
+- Take the photo with the button, a volume key, or a 3 or 10 second timer. It saves exactly what the preview shows, without the reference.
+- Compare the two side by side or in the same spot, and save the pair as one image.
+
+Photos and references stay on the phone. The app has no internet access.
 
 ## Build
 

@@ -41,11 +41,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The volume buttons take the photo, and so do Bluetooth remotes, which pretend to be volume buttons. */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val isShutter = event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
-            event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || event.keyCode == KeyEvent.KEYCODE_CAMERA
-        if (!isShutter || model.comparing || !model.camera.isReady) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) model.shutter()
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (!isShutter(keyCode)) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) model.shutter()
         return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = isShutter(keyCode) || super.onKeyUp(keyCode, event)
+
+    private fun isShutter(keyCode: Int): Boolean {
+        val isButton = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == KeyEvent.KEYCODE_CAMERA
+        return isButton && !model.comparing && model.camera.isReady
     }
 }

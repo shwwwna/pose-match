@@ -26,6 +26,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Long enough for a night shot on a slow phone. */
+private const val PHOTO_TIMEOUT_MILLIS = 30_000L
 
 class Reference(val id: String, val bitmap: Bitmap)
 
@@ -221,7 +225,9 @@ class PoseViewModel(private val app: Application) : AndroidViewModel(app) {
         val transform = transform
         viewModelScope.launch {
             try {
-                val uri = camera.takePhoto(deviceRotation) { exposures++ }
+                // Some cameras never answer. Without a limit the shutter would stay dead until a restart.
+                val uri = withTimeoutOrNull(PHOTO_TIMEOUT_MILLIS) { camera.takePhoto(deviceRotation) { exposures++ } }
+                    ?: throw IOException("The camera didn't deliver the photo")
                 val photo = withContext(Dispatchers.IO) { app.contentResolver.loadPhoto(uri) }
                 shot = Shot(photo, reference, transform)
                 pairSaved = false

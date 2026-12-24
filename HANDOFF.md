@@ -2,7 +2,7 @@
 
 Last updated 2026-12-24.
 
-**Start here:** nothing is built yet beyond a starter app that compiles. Read this file, then build milestone 1 only and have the owner try it on a real shoot before starting milestone 2.
+**Start here:** the features of milestones 1 to 3 are built, but the app has never run on a real phone. Next is the owner's test shoot in milestone 1. Don't add features before it: it decides whether the app is worth finishing.
 
 ## What it is
 An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing. For cosplay and client shoots.
@@ -15,6 +15,8 @@ An Android camera that shows a faint reference photo over the live view, so you 
 | Data | On the phone. No account, no internet permission | Claude, not yet reviewed |
 | Android version | 10 and up, so photos save to the gallery without a storage permission | Claude, not yet reviewed |
 | Main user | The person holding the phone, who directs the pose. Solo use with the front camera and timer comes second | Claude, not yet reviewed |
+| Built past milestone 1 before the test shoot | "Go as far as you can" | Owner, 2026-12-24 |
+| Look | Always dark. Orange means the reference, white means the camera | Claude, not yet reviewed |
 | Application ID | `com.bysnstudio.posematch`. It can't change after the first release without users reinstalling | Claude, not yet reviewed |
 
 ## How it should work
@@ -60,22 +62,32 @@ Use CameraX 1.7.0. `camera-camera2`, `camera-lifecycle` and `camera-compose` are
 - **Sideways references.** Apply the EXIF orientation when copying.
 - **Gesture clashes.** Pinch means "resize reference" when unlocked and "zoom camera" when locked. Show which one is active.
 - **Camera differences.** Behavior varies by phone. Test on the owner's phone first, then at least one other brand.
-- **APK size.** The debug APK is 36 MB, against 10 MB for the same starter without the camera library. Turn on code shrinking and split by processor type for release.
+- **APK size.** 3.4 MB for release, 37 MB for debug. Shrinking is on, so test the release build too. Splitting by processor type isn't worth it.
 
 ### Permissions
 `CAMERA` only. The system photo picker and saving to the gallery through `MediaStore` need none on Android 10 and up.
 
-### Suggested layout
+### Layout
 ```
 app/src/main/kotlin/com/bysnstudio/posematch/
-  camera/     CameraX setup, capture, saving
-  overlay/    Position, scale and rotation math (pure Kotlin, unit tested)
-  reference/  Import, downscale, recent list
-  ui/         Camera screen, reference picker, compare
+  MainActivity.kt     Shared pictures, volume buttons
+  PoseViewModel.kt    All state and actions
+  camera/     CameraX setup, capture, device rotation, saving
+  overlay/    Position, scale and rotation math (pure Kotlin, unit tested), drawing the reference
+  reference/  Import, downscale, recent list, remembered positions
+  ui/         Camera screen, controls, reference sheet, compare, permission
 ```
 
-### Design
-Not decided. Constraints: usable outdoors at arm's length and with one hand, so controls stay near the bottom with high contrast over any image. The camera screen is always dark. Avoid the default Material purple look.
+### How it works
+- **One frame.** Everything over the live view is laid out as the photo will be saved, then turned as a whole when the phone is held sideways. Gestures arrive already turned.
+- **One drawing function.** `drawReference` draws the live view, the compare screen and the saved pair, so they can't disagree.
+- **Recent references:** the last 24, each with its last position.
+- **Mirrored photos** from the front camera are marked with an EXIF flag, not stored flipped. An app that ignores the flag shows them unmirrored or sideways. If that comes up, flip the pixels instead.
+- **30-second limit on a photo,** because a camera that never answers would leave the shutter dead.
+- **No copies to a new phone.** `allowBackup="false"` alone doesn't stop that on Android 12 and up, so `data_extraction_rules.xml` does.
+
+### Design constraints
+Usable outdoors at arm's length and with one hand, so controls stay near the bottom with high contrast over any image.
 
 ## Build and test
 Same toolchain as [Giantless](https://github.com/shwwwna/giantless), the owner's screen-time app (its code and README still say "Unscroll"): Android Gradle Plugin 8.13.2, Gradle 8.14.3, Kotlin 2.2.21, Android SDK 36, JDK 17 or newer.
@@ -88,18 +100,26 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 
 - **Library versions are pinned on purpose.** The newest Compose needs SDK 37 and Android Gradle Plugin 9.1 or later. Upgrade them together or not at all.
 - **Cloud sessions:** Maven Central sometimes throttles shared addresses, and Gradle reports "Could not find ..." for libraries that exist. Point Gradle at Google's mirror, `https://maven-central.storage-download.googleapis.com/maven2/`, in `~/.gradle/init.d/`. Don't commit that.
-- **No emulator** in Claude's cloud sessions (no hardware virtualization, checked 2026-12-24). Anything that needs a device has to be tried on the owner's phone. List what wasn't tested, every time.
+- **Screen tests** save a picture of every screen in `app/build/screens`.
+- **Emulator in a cloud session:** it works without hardware virtualization, but slowly (7 minutes to boot, seconds per tap). It has a 3D scene for a camera, which is good enough to check framing.
+  - Use `system-images;android-30;default;x86_64` with `hw.camera.back=virtualscene`, and start it with `ANDROID_I_WANT_MY_TCG=yes emulator -avd NAME -accel off -no-window -gpu swiftshader_indirect`.
+  - Photos only arrive once the camera has been running for about two minutes.
+  - Tap with `adb emu event mouse X Y 0 1`, then `0 0`. The system photo picker ignores `adb shell input tap`.
+  - Turn the phone with `adb emu sensor set acceleration 9.81:0:0`. Run `adb emu avd pause` while building.
+- **It doesn't replace a phone.** List what wasn't tested on one, every time.
 
 ## Releasing
-- Copy Giantless's setup: `keystore.properties` (never committed), `.github/workflows/release.yml`, and a version tag that publishes the APK.
+- `app/build.gradle.kts` signs releases when `keystore.properties` exists (never committed): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Still to do: copy Giantless's `.github/workflows/release.yml` and a version tag that publishes the APK.
 - Create the signing key once and back it up. Losing it means users must uninstall to update.
 - **Sideloading rules are changing.** Google's developer verification started on 2026-09-30 in Brazil, Indonesia, Singapore and Thailand, and Google says it will expand to all apps on certified Android devices worldwide in 2027. A free limited account covers up to 50 devices without a government ID. Check the current state before sharing a download link. [Details](https://developer.android.com/developer-verification)
 
 ## Status
-- 2026-12-24: repo set up. The starter app builds with the camera library, and its one test passes. No feature work done. Nothing has been run on a phone.
+- 2026-12-24: milestones 1 to 3 built, plus the icon, error states, TalkBack labels and shrinking from milestone 4. All tests pass.
+- **Checked on an emulator** (Android 11): saved photos match the preview within 0.3% of the frame's width, in portrait, held sideways one way, and with the front camera, mirrored. Also picking and sharing in a reference, dragging, lock, timer, volume shutter, compare, saving the pair, reopening after a kill, and missing camera permission.
+- **Not checked on any device:** pinch and twist (tests only), camera zoom and its framing, tap to focus, holding the phone the other way or upside down, TalkBack, tablets and foldables (one test picture only), Android 10 and Android 12 or newer, and photo quality.
 
 ## Waiting on the owner
-None of these block milestone 1.
+0. **The test shoot** in milestone 1: 5 poses with the overlay, the same 5 without.
 1. Who usually holds the phone: a photographer, or you on a tripod? If it's mostly a tripod, the front camera and timer move into milestone 1.
 2. Phone brand and Android version.
 3. Is Android 10 as the minimum acceptable for the phones you'll use?
