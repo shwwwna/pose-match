@@ -2,7 +2,7 @@
 
 Last updated 2026-12-24.
 
-**Start here:** nothing is built yet beyond a starter app that compiles. Read this file, then build milestone 1 only and have the owner try it on a real shoot before starting milestone 2.
+**Start here:** milestone 1 is built but has never run on a phone. Have the owner install it, check framing and try it on a real shoot before starting milestone 2.
 
 ## What it is
 An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing. For cosplay and client shoots.
@@ -96,7 +96,16 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 - **Sideloading rules are changing.** Google's developer verification started on 2026-09-30 in Brazil, Indonesia, Singapore and Thailand, and Google says it will expand to all apps on certified Android devices worldwide in 2027. A free limited account covers up to 50 devices without a government ID. Check the current state before sharing a download link. [Details](https://developer.android.com/developer-verification)
 
 ## Status
-- 2026-12-24: repo set up. The starter app builds with the camera library, and its one test passes. No feature work done. Nothing has been run on a phone.
+- 2026-12-24: repo set up. The starter app builds with the camera library.
+- 2026-12-24: milestone 1 built: pick a reference, drag, pinch, twist, opacity, hold to hide, reset, take a photo to `Pictures/Pose Match`. Back camera only. Build, unit and screen tests and lint pass. Assumed the person holding the phone directs the pose.
+- **Not tested (needs a phone):** the live preview, saved framing against the preview in portrait and landscape, saved photo orientation, photo resolution, the photo picker, EXIF orientation of references, gestures by hand, the permission flow, tablets and foldables.
+- The reference itself is kept after closing the app; its position and opacity may reset.
+- While held sideways, the reference turns to stay upright and re-fits the wide frame. System toasts and the start of the layout stay portrait.
+
+### Framing check for the owner
+1. Point at something with hard edges. Note exactly what touches each edge of the preview.
+2. Take the photo and open it in the gallery. The same things should touch the same edges, with nothing extra.
+3. Repeat held sideways, both ways round. The photo should open the right way up.
 
 ## Waiting on the owner
 None of these block milestone 1.

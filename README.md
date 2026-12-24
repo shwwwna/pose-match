@@ -2,7 +2,7 @@
 
 An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing.
 
-> **Status:** not built yet. This repo holds a starter app that compiles and the plan in [HANDOFF.md](HANDOFF.md).
+> **Status:** milestone 1 is built and not yet tried on a phone. See [HANDOFF.md](HANDOFF.md).
 
 ## Build
 

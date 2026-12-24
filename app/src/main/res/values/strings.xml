@@ -1,4 +1,16 @@
 <resources>
     <string name="app_name">Pose Match</string>
-    <string name="placeholder">Nothing here yet. See HANDOFF.md.</string>
+    <string name="pick_reference">Choose reference</string>
+    <string name="hide_reference">Hold to hide reference</string>
+    <string name="reset_position">Reset position</string>
+    <string name="opacity">Reference opacity</string>
+    <string name="take_photo">Take photo</string>
+    <string name="start_hint">Choose a reference photo to start.</string>
+    <string name="saved">Saved to Pictures/Pose Match</string>
+    <string name="save_failed">Could not save the photo</string>
+    <string name="import_failed">Could not open that picture</string>
+    <string name="camera_failed">The camera could not start</string>
+    <string name="permission_why">Pose Match needs the camera to show the live view and take photos. Nothing leaves your phone.</string>
+    <string name="permission_allow">Allow camera</string>
+    <string name="permission_settings">Open Settings</string>
 </resources>
