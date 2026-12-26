@@ -116,7 +116,10 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 - **Cloud sessions:** Maven Central sometimes throttles shared addresses, and Gradle reports "Could not find ..." for libraries that exist. Point Gradle at Google's mirror, `https://maven-central.storage-download.googleapis.com/maven2/`, in `~/.gradle/init.d/`. Don't commit that.
 - **Seeing the app without a phone:** the screen tests save pictures to `app/build/screenshots/`.
 - **Google's server:** the build needs `dl.google.com`. In a cloud session, that host must be allowed in the environment's network settings.
-- **No emulator** in Claude's cloud sessions (no hardware virtualization, checked 2026-12-24). Anything that needs a device has to be tried on the owner's phone. List what wasn't tested, every time.
+- **Emulator in a cloud session:** it works without hardware virtualization, but slowly (about 5 minutes to boot).
+  - Use `system-images;android-30;default;x86_64` with `hw.camera.back=emulated`, and start it with `ANDROID_I_WANT_MY_TCG=yes emulator -avd NAME -accel off -cores 4 -no-window -gpu swiftshader_indirect`. With 2 cores it kept freezing.
+  - To share a pose in with `adb shell am start -a android.intent.action.SEND`, pass the picture with `-d` as well as `--eu android.intent.extra.STREAM`. Otherwise the app isn't allowed to read it.
+- **It doesn't replace a phone.** List what wasn't tested on one, every time.
 
 ## Releasing
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
@@ -145,6 +148,7 @@ Tests can't cover these. Try them on the Samsung first.
 11. The controls are readable in sunlight and reachable with one hand.
 
 ## Status
+- 2026-12-26: release setup, and a signed 0.1.0 APK for the first GitHub release. 87 tests pass. That APK was run on an emulator (Android 11): it installs, shows the live camera, takes in a shared pose, shows it over the view, and saves a photo with the volume button, framed like the preview and without the pose. Not tried there: video, Pro, compare, the front camera, the photo picker, and moving a pose.
 - 2026-12-26: video poses, and a remove button on the camera screen. Not run on a phone; tests (87 pass) only cover what the app asks of the video player, not real playback.
 - 2026-12-26: milestones 1 to 3 built, plus the full camera. 62 tests pass. Not run on a phone.
 - 2026-12-24: repo set up with a starter app.
