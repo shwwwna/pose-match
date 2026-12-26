@@ -126,6 +126,7 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 - **Is an APK the real one?** Its certificate's SHA-256 is `55147df6606859e21c949b02205f2d9ca39387e60970e4ee5d07e5baa3b3d0e0`. Check with `apksigner verify --print-certs`.
 - **Release builds are shrunk** (3.7 MB, against 39 MB for debug), so try the release APK itself, not only the debug one.
 - **A published APK is never replaced.** Fix mistakes with a new version.
+- **Cloud sessions** can't create GitHub releases or add secrets (checked 2026-12-26). The owner publishes on GitHub's **Releases > Draft a new release** page: type the new tag there and publish. With the secrets in place, the APK appears a few minutes later.
 - **Sideloading rules are changing.** Google's developer verification started on 2026-09-30 in Brazil, Indonesia, Singapore and Thailand, and Google says it will expand to all apps on certified Android devices worldwide in 2027. A free limited account covers up to 50 devices without a government ID. Check the current state before sharing a download link. [Details](https://developer.android.com/developer-verification)
 
 ## Phone checklist
