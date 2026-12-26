@@ -11,7 +11,13 @@ An Android camera that shows a faint reference photo or video over the live view
 
 Needs Android 10 or newer. Poses stay on the phone: no account, no internet access.
 
-> **Status:** test version. It hasn't been tried on a phone yet. See [HANDOFF.md](HANDOFF.md).
+## Install
+
+**[Download PoseMatch.apk](https://github.com/shwwwna/pose-match/releases/latest/download/PoseMatch.apk)** on your phone and open it. If Android asks, allow your browser to install apps.
+
+To update, install the new version over the old one. Your poses stay. [All versions](https://github.com/shwwwna/pose-match/releases)
+
+> **Status:** early version. See [HANDOFF.md](HANDOFF.md).
 
 ## Build
 

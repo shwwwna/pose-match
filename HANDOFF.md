@@ -2,7 +2,7 @@
 
 Last updated 2026-12-26.
 
-**Start here:** milestones 1 to 3 are built and pass their tests, but **nothing has run on a phone yet**. Next is the owner's try-out: the [phone checklist](#phone-checklist), then the 5-pose test. Don't add features before that.
+**Start here:** all four milestones are built, and the app is [public on GitHub](https://github.com/shwwwna/pose-match/releases). The owner has it on Android, but the results of the [phone checklist](#phone-checklist) and the 5-pose test aren't recorded here yet. Get those before adding features.
 
 ## What it is
 An Android camera that shows a faint reference photo or video over the live view, so you can copy its pose and framing. For cosplay and client shoots.
@@ -56,7 +56,7 @@ Each ends with an APK the owner can install.
    Done when a saved photo's framing matches the preview in portrait and landscape. Then the owner shoots 5 poses with the overlay and the same 5 by glancing at the reference on another screen. **If the overlay shots aren't clearly closer or faster, stop here.**
 2. **Real shoots.** Built. Timer, front camera, flip, lock, volume shutter, share into the app, recent references.
 3. **Compare.** Built. Side by side, hold to switch between the two, save the pair as one image.
-4. **Release.** Icon, error messages and TalkBack labels are in. Left: smaller APK, signed build.
+4. **Release.** Built. Icon, error messages, TalkBack labels, and a small signed APK on GitHub.
 
 ## Technical notes
 
@@ -83,7 +83,7 @@ CameraX 1.7.0. `camera/CameraSession.kt` is the only file that talks to it.
 - **Gesture clashes.** Pinch means "resize reference" when unlocked and "zoom camera" when locked. The tag on the picture and the lock's color show which one is active.
 - **Lifting the last finger** gives a touch event with no position. Ignore it, or the pose's position becomes "not a number".
 - **Camera differences.** Behavior varies by phone. Test on the owner's phone first, then at least one other brand.
-- **APK size.** The debug APK is 39 MB. Turn on code shrinking and split by processor type for release.
+- **APK size.** The debug APK is 39 MB. Release is 3.7 MB, so splitting by processor type isn't worth it.
 
 ### Permissions
 `CAMERA`, and `RECORD_AUDIO` the first time video mode opens. Without the microphone, video records silently and says so. The system photo picker and saving to the gallery through `MediaStore` need none on Android 10 and up.
@@ -116,11 +116,20 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 - **Cloud sessions:** Maven Central sometimes throttles shared addresses, and Gradle reports "Could not find ..." for libraries that exist. Point Gradle at Google's mirror, `https://maven-central.storage-download.googleapis.com/maven2/`, in `~/.gradle/init.d/`. Don't commit that.
 - **Seeing the app without a phone:** the screen tests save pictures to `app/build/screenshots/`.
 - **Google's server:** the build needs `dl.google.com`. In a cloud session, that host must be allowed in the environment's network settings.
-- **No emulator** in Claude's cloud sessions (no hardware virtualization, checked 2026-12-24). Anything that needs a device has to be tried on the owner's phone. List what wasn't tested, every time.
+- **Emulator in a cloud session:** it works without hardware virtualization, but slowly (about 5 minutes to boot).
+  - Use `system-images;android-30;default;x86_64` with `hw.camera.back=emulated`, and start it with `ANDROID_I_WANT_MY_TCG=yes emulator -avd NAME -accel off -cores 4 -no-window -gpu swiftshader_indirect`. With 2 cores it kept freezing.
+  - To share a pose in with `adb shell am start -a android.intent.action.SEND`, pass the picture with `-d` as well as `--eu android.intent.extra.STREAM`. Otherwise the app isn't allowed to read it.
+- **It doesn't replace a phone.** List what wasn't tested on one, every time.
 
 ## Releasing
-- Copy Giantless's setup: `keystore.properties` (never committed), `.github/workflows/release.yml`, and a version tag that publishes the APK.
-- Create the signing key once and back it up. Losing it means users must uninstall to update.
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Push a matching tag, such as `v0.1.1`. `.github/workflows/release.yml` runs the tests, builds the signed APK and publishes it as `PoseMatch.apk`. It stops if a test fails or the tag doesn't match the version.
+
+- **Signing key.** CI reads it from the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. A local release build reads `keystore.properties` (never committed): `storeFile`, `storePassword`, `keyAlias` (`posematch`) and `keyPassword`. The owner has the only copies of the key. Losing it means users must uninstall to update, which deletes their poses.
+- **Is an APK the real one?** Its certificate's SHA-256 is `55147df6606859e21c949b02205f2d9ca39387e60970e4ee5d07e5baa3b3d0e0`. Check with `apksigner verify --print-certs`.
+- **Release builds are shrunk** (3.7 MB, against 39 MB for debug), so try the release APK itself, not only the debug one.
+- **A published APK is never replaced.** Fix mistakes with a new version.
+- **Cloud sessions** can't create GitHub releases or add secrets (checked 2026-12-26). The owner publishes on GitHub's **Releases > Draft a new release** page: type the new tag there and publish. With the secrets in place, the APK appears a few minutes later.
 - **Sideloading rules are changing.** Google's developer verification started on 2026-09-30 in Brazil, Indonesia, Singapore and Thailand, and Google says it will expand to all apps on certified Android devices worldwide in 2027. A free limited account covers up to 50 devices without a government ID. Check the current state before sharing a download link. [Details](https://developer.android.com/developer-verification)
 
 ## Phone checklist
@@ -139,6 +148,7 @@ Tests can't cover these. Try them on the Samsung first.
 11. The controls are readable in sunlight and reachable with one hand.
 
 ## Status
+- 2026-12-26: release setup, and a signed 0.1.0 APK for the first GitHub release. 87 tests pass. That APK was run on an emulator (Android 11): it installs, shows the live camera, takes in a shared pose, shows it over the view, and saves a photo with the volume button, framed like the preview and without the pose. Not tried there: video, Pro, compare, the front camera, the photo picker, and moving a pose.
 - 2026-12-26: video poses, and a remove button on the camera screen. Not run on a phone; tests (87 pass) only cover what the app asks of the video player, not real playback.
 - 2026-12-26: milestones 1 to 3 built, plus the full camera. 62 tests pass. Not run on a phone.
 - 2026-12-24: repo set up with a starter app.
@@ -146,4 +156,5 @@ Tests can't cover these. Try them on the Samsung first.
 ## Waiting on the owner
 1. The phone checklist, then the 5-pose test in milestone 1.
 2. Phone model and Android version.
-3. For release: create the signing key and back it up. Until then each cloud session signs test APKs with a new key, so a later one won't install over an earlier one. Uninstalling first deletes the poses in the app, but not the photos in the gallery.
+3. Back up the signing key, and add the two signing secrets to GitHub (see [Releasing](#releasing)). Until they're there, pushing a tag fails with a message saying so.
+4. Phones with a test APK from before 0.1.0 must uninstall it first, because those were signed with throwaway keys. That deletes the poses in the app, but not the photos in the gallery.
