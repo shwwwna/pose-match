@@ -2,7 +2,15 @@
 
 An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing.
 
-> **Status:** not built yet. This repo holds a starter app that compiles and the plan in [HANDOFF.md](HANDOFF.md).
+- Load a whole set of poses and switch with one tap. Each remembers where you placed it.
+- Drag, pinch and twist a pose to line it up, then lock it.
+- Photos save to the gallery without the pose in them, framed exactly like the preview.
+- Compare the photo with the pose side by side, and save both as one image.
+- Photo, video and manual controls, plus the phone's own Night, HDR and Portrait where it offers them.
+
+Needs Android 10 or newer. Poses stay on the phone: no account, no internet access.
+
+> **Status:** test version. It hasn't been tried on a phone yet. See [HANDOFF.md](HANDOFF.md).
 
 ## Build
 

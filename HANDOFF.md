@@ -1,8 +1,8 @@
 # Handoff: Pose Match
 
-Last updated 2026-12-24.
+Last updated 2026-12-26.
 
-**Start here:** nothing is built yet beyond a starter app that compiles. Read this file, then build milestone 1 only and have the owner try it on a real shoot before starting milestone 2.
+**Start here:** milestones 1 to 3 are built and pass their tests, but **nothing has run on a phone yet**. Next is the owner's try-out: the [phone checklist](#phone-checklist), then the 5-pose test. Don't add features before that.
 
 ## What it is
 An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing. For cosplay and client shoots.
@@ -14,18 +14,25 @@ An Android camera that shows a faint reference photo over the live view, so you 
 | Tech | Native Kotlin and Jetpack Compose, Android only | Claude, not yet reviewed |
 | Data | On the phone. No account, no internet permission | Claude, not yet reviewed |
 | Android version | 10 and up, so photos save to the gallery without a storage permission | Claude, not yet reviewed |
-| Main user | The person holding the phone, who directs the pose. Solo use with the front camera and timer comes second | Claude, not yet reviewed |
+| Main user | A photographer, and the owner alone on a tripod, about equally. Timer and camera switch stay on the main screen | Owner, 2026-12-26 |
+| Poses | Several at once, easy to switch between | Owner, 2026-12-26 |
+| Camera | Full function: flash, zoom, brightness, grid, photo shapes, video, manual controls, and the phone's own Night, HDR and Portrait. No RAW | Owner, 2026-12-26 |
+| Look | Bold and playful | Owner, 2026-12-26 |
+| Order of work | Build milestones 1 to 3 together, then test once | Owner, 2026-12-26 |
+| Test phone | Samsung, model not given yet | Owner, 2026-12-26 |
 | Application ID | `com.bysnstudio.posematch`. It can't change after the first release without users reinstalling | Claude, not yet reviewed |
 
 ## How it should work
-1. Pick a reference from your photos, or share one into the app from another app.
+1. Pick one or more references from your photos, or share them into the app from another app. They line up in a strip above the shutter. One tap switches, and each pose remembers its own position. A tick marks poses that have a photo.
 2. It appears over the camera at 40% opacity. A slider changes that.
 3. Drag, pinch and twist to line it up. **Lock** freezes it, and pinching then zooms the camera.
 4. Hold a button to hide the reference for a clear look.
 5. Take the photo. It saves to the gallery at full resolution, **without** the reference in it.
 6. Compare the two side by side.
 
-Also: flip the reference, front and back camera, a 3 or 10 second timer, volume button as shutter, recent references.
+Also: flip the reference, front and back camera, a 3 or 10 second timer, volume button or Bluetooth remote as shutter, and a grid of all poses for picking and removing.
+
+Modes: Video, Photo, Pro (ISO, shutter speed, white balance, focus), and HDR, Night and Portrait where the phone offers them to other apps.
 
 Rules:
 - **What you see is what you save.** The saved photo must have the same framing as the preview, or lining things up is pointless.
@@ -34,48 +41,55 @@ Rules:
 - With camera access denied, explain why it's needed and offer a button to open Settings.
 
 ### Not in version 1
-Pose detection, match scores, AI, filters, retouching, video, manual exposure, sharing to social apps, iPhone.
+Pose detection, match scores, AI, filters, retouching, RAW, sharing to social apps, iPhone.
 
 ## Milestones
 Each ends with an APK the owner can install.
 
-1. **The core.** Pick a reference, adjust it, take a photo.
+1. **The core.** Built. Pick a reference, adjust it, take a photo.
    Done when a saved photo's framing matches the preview in portrait and landscape. Then the owner shoots 5 poses with the overlay and the same 5 by glancing at the reference on another screen. **If the overlay shots aren't clearly closer or faster, stop here.**
-2. **Real shoots.** Timer, front camera, flip, lock, volume shutter, share into the app, recent references.
-3. **Compare.** Side by side, hold to switch between the two, save the pair as one image.
-4. **Release.** Icon, error states, TalkBack labels, smaller APK, signed build.
+2. **Real shoots.** Built. Timer, front camera, flip, lock, volume shutter, share into the app, recent references.
+3. **Compare.** Built. Side by side, hold to switch between the two, save the pair as one image.
+4. **Release.** Icon, error messages and TalkBack labels are in. Left: smaller APK, signed build.
 
 ## Technical notes
 
 ### Camera
-Use CameraX 1.7.0. `camera-camera2`, `camera-lifecycle` and `camera-compose` are already in the project and compile with this toolchain.
+CameraX 1.7.0. `camera/CameraSession.kt` is the only file that talks to it.
 
-- **Matching framing.** Ask for 4:3 on both preview and capture, bind them in one `UseCaseGroup` with a shared `ViewPort`, and size the viewfinder to exactly that shape so nothing is cropped. Letterbox instead of filling the screen.
-- **Overlay position.** Store it relative to the frame (offset as a fraction of its width, plus scale and rotation), not in pixels. It then survives rotation and works on the compare screen. Keep that math free of Android code and unit test it.
-- **Rotation.** Keep the layout steady and rotate only the icons. Update the capture rotation from the device's orientation sensor. Large screens ignore a locked orientation, so tablets and foldables must still work.
-- **Mirroring.** Set `ImageCapture.Metadata.isReversedHorizontal` for the front camera. Check the result on a real phone.
+- **Matching framing.** Preview and capture ask for the same shape and share one `ViewPort`, and the screen sizes the viewfinder from what CameraX reports. `CameraSessionTest` checks this on real CameraX with a made-up phone.
+- **Overlay position.** `overlay/Placement.kt` stores it relative to the frame *as the photographer sees it upright*, so it means the same sideways, on the compare screen and in the exported picture.
+- **Rotation.** Phones stay in portrait and only the icons and the pose turn. Large screens ignore that lock and get a side by side layout.
+- **Night, HDR and Portrait** are looked up in the background, because asking the phone can block for seconds. They can appear a moment after the camera opens.
+- **ISO and shutter speed go manual together.** Android has no half-manual exposure before version 16. The other value starts from what the phone was using.
+- **White balance** offers presets, not degrees Kelvin, which needs per-phone color data before Android 16.
+- **Video stabilization is off** because it crops the video but not the preview.
 
 ### Traps
 - **Photo picker access is temporary.** Copy the reference into app storage right away, scaled to about 2048px on the long side.
 - **Sideways references.** Apply the EXIF orientation when copying.
-- **Gesture clashes.** Pinch means "resize reference" when unlocked and "zoom camera" when locked. Show which one is active.
+- **Gesture clashes.** Pinch means "resize reference" when unlocked and "zoom camera" when locked. The tag on the picture and the lock's color show which one is active.
+- **Lifting the last finger** gives a touch event with no position. Ignore it, or the pose's position becomes "not a number".
 - **Camera differences.** Behavior varies by phone. Test on the owner's phone first, then at least one other brand.
-- **APK size.** The debug APK is 36 MB, against 10 MB for the same starter without the camera library. Turn on code shrinking and split by processor type for release.
+- **APK size.** The debug APK is 39 MB. Turn on code shrinking and split by processor type for release.
 
 ### Permissions
-`CAMERA` only. The system photo picker and saving to the gallery through `MediaStore` need none on Android 10 and up.
+`CAMERA`, and `RECORD_AUDIO` the first time video mode opens. Without the microphone, video records silently and says so. The system photo picker and saving to the gallery through `MediaStore` need none on Android 10 and up.
 
-### Suggested layout
+### Layout
 ```
 app/src/main/kotlin/com/bysnstudio/posematch/
   camera/     CameraX setup, capture, saving
   overlay/    Position, scale and rotation math (pure Kotlin, unit tested)
-  reference/  Import, downscale, recent list
-  ui/         Camera screen, reference picker, compare
+  reference/  Import, downscale, pose list, side by side picture
+  ui/         Camera screen, Pro controls, all poses, compare
+  PoseMatchModel.kt   App state and what the buttons do
 ```
 
 ### Design
-Not decided. Constraints: usable outdoors at arm's length and with one hand, so controls stay near the bottom with high contrast over any image. The camera screen is always dark. Avoid the default Material purple look.
+Bold and playful, with a comic book burst as the shutter. **Color has one job:** yellow is anything that changes the pose, pink is anything that changes the camera, red is recording. Keep to that when adding controls.
+
+The rest is black so it doesn't compete with the photo. Main controls stay near the bottom for one hand. Titles use Dela Gothic One, cut down to basic Latin letters (license in `licenses/`), so other scripts fall back to the system font.
 
 ## Build and test
 Same toolchain as [Giantless](https://github.com/shwwwna/giantless), the owner's screen-time app (its code and README still say "Unscroll"): Android Gradle Plugin 8.13.2, Gradle 8.14.3, Kotlin 2.2.21, Android SDK 36, JDK 17 or newer.
@@ -88,6 +102,8 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 
 - **Library versions are pinned on purpose.** The newest Compose needs SDK 37 and Android Gradle Plugin 9.1 or later. Upgrade them together or not at all.
 - **Cloud sessions:** Maven Central sometimes throttles shared addresses, and Gradle reports "Could not find ..." for libraries that exist. Point Gradle at Google's mirror, `https://maven-central.storage-download.googleapis.com/maven2/`, in `~/.gradle/init.d/`. Don't commit that.
+- **Seeing the app without a phone:** the screen tests save pictures to `app/build/screenshots/`.
+- **Google's server:** the build needs `dl.google.com`. In a cloud session, that host must be allowed in the environment's network settings.
 - **No emulator** in Claude's cloud sessions (no hardware virtualization, checked 2026-12-24). Anything that needs a device has to be tried on the owner's phone. List what wasn't tested, every time.
 
 ## Releasing
@@ -95,11 +111,24 @@ scripts/setup-android-sdk.sh          # Linux or a cloud session, once
 - Create the signing key once and back it up. Losing it means users must uninstall to update.
 - **Sideloading rules are changing.** Google's developer verification started on 2026-09-30 in Brazil, Indonesia, Singapore and Thailand, and Google says it will expand to all apps on certified Android devices worldwide in 2027. A free limited account covers up to 50 devices without a government ID. Check the current state before sharing a download link. [Details](https://developer.android.com/developer-verification)
 
+## Phone checklist
+Tests can't cover these. Try them on the Samsung first.
+
+1. A photo's edges match the preview, held upright and sideways, in 4:3, 16:9 and square.
+2. A front camera photo and video are mirrored like the preview, in the gallery as well as in the app.
+3. Which of Night, HDR and Portrait appear, and whether each one saves a photo.
+4. 0.6x switches to the wide lens. Not every phone lets other apps do that.
+5. Pro: the picture changes with each slider, and the saved photo matches it.
+6. Video plays back with sound and the right way up. Try pausing, and switching poses mid-video.
+7. Volume buttons take a photo.
+8. The controls are readable in sunlight and reachable with one hand.
+
 ## Status
-- 2026-12-24: repo set up. The starter app builds with the camera library, and its one test passes. No feature work done. Nothing has been run on a phone.
+- 2026-12-26: milestones 1 to 3 built, plus the full camera. 62 tests pass. Not run on a phone.
+- 2026-12-24: repo set up with a starter app.
 
 ## Waiting on the owner
-None of these block milestone 1.
-1. Who usually holds the phone: a photographer, or you on a tripod? If it's mostly a tripod, the front camera and timer move into milestone 1.
-2. Phone brand and Android version.
+1. The phone checklist, then the 5-pose test in milestone 1.
+2. Phone model and Android version.
 3. Is Android 10 as the minimum acceptable for the phones you'll use?
+4. For release: create the signing key and back it up. Until then each cloud session signs test APKs with a new key, so a later one won't install over an earlier one. Uninstalling first deletes the poses in the app, but not the photos in the gallery.
