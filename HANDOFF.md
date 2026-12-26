@@ -13,7 +13,7 @@ An Android camera that shows a faint reference photo over the live view, so you 
 | Idea, own repo | Camera with a see-through reference | Owner, 2026-12-24 |
 | Tech | Native Kotlin and Jetpack Compose, Android only | Claude, not yet reviewed |
 | Data | On the phone. No account, no internet permission | Claude, not yet reviewed |
-| Android version | 10 and up, so photos save to the gallery without a storage permission | Claude, not yet reviewed |
+| Android version | 10 and up, so photos save to the gallery without a storage permission | Owner, 2026-12-26 |
 | Main user | A photographer, and the owner alone on a tripod, about equally. Timer and camera switch stay on the main screen | Owner, 2026-12-26 |
 | Poses | Several at once, easy to switch between | Owner, 2026-12-26 |
 | Camera | Full function: flash, zoom, brightness, grid, photo shapes, video, manual controls, and the phone's own Night, HDR and Portrait. No RAW | Owner, 2026-12-26 |
@@ -130,5 +130,4 @@ Tests can't cover these. Try them on the Samsung first.
 ## Waiting on the owner
 1. The phone checklist, then the 5-pose test in milestone 1.
 2. Phone model and Android version.
-3. Is Android 10 as the minimum acceptable for the phones you'll use?
-4. For release: create the signing key and back it up. Until then each cloud session signs test APKs with a new key, so a later one won't install over an earlier one. Uninstalling first deletes the poses in the app, but not the photos in the gallery.
+3. For release: create the signing key and back it up. Until then each cloud session signs test APKs with a new key, so a later one won't install over an earlier one. Uninstalling first deletes the poses in the app, but not the photos in the gallery.
