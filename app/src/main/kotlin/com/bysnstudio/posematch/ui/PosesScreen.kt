@@ -47,7 +47,7 @@ fun PosesScreen(model: PoseMatchModel, onAddPoses: () -> Unit) {
             itemsIndexed(library.poses, key = { _, pose -> pose.id }) { index, pose ->
                 Box(Modifier.animateItem()) {
                     PoseSticker(
-                        model.store, pose, stringResource(R.string.pose_number, index + 1, library.poses.size),
+                        model.store, pose, poseLabel(pose, index, library.poses.size),
                         selected = pose.id == library.selectedId, done = pose.id in library.finished, doneLabel = stringResource(R.string.pose_done),
                         onClick = {
                             if (!editing) {

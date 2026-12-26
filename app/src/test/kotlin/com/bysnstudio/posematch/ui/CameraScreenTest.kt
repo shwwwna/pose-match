@@ -79,6 +79,33 @@ class CameraScreenTest : ScreenTest() {
         assertTrue(placement.flipped)
     }
 
+    @Test fun removesThePoseInUseAndTakesItBack() {
+        addPoses()
+        model.select(model.library.poses[1].id)
+        shoot(1, 1200, 900)
+        val removed = model.library.selected
+        showCamera()
+        rule.onNodeWithContentDescription("Remove pose").performClick()
+        assertEquals(3, model.library.poses.size)
+        assertEquals("its neighbor takes over", 1, chosen)
+        picture("11-removed")
+
+        shoot(0, 900, 1200)
+        rule.onNodeWithText("Undo").performClick()
+        assertEquals(removed, model.library.selected)
+        assertEquals(1, chosen)
+        assertEquals("a photo taken in between is kept", 2, model.library.shots.size)
+        rule.onNodeWithText("Undo").assertDoesNotExist()
+    }
+
+    @Test fun removingTheLastPoseStartsOver() {
+        addPoses(1)
+        showCamera()
+        rule.onNodeWithContentDescription("Remove pose").performClick()
+        rule.onNodeWithText("Add poses to copy").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Remove pose").assertDoesNotExist()
+    }
+
     @Test fun theTimerCountsDownAndCanBeCancelled() {
         addPoses()
         showCamera()

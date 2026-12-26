@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.bysnstudio.posematch.FakeGallery
+import com.bysnstudio.posematch.FakeVideoReader
+import com.bysnstudio.posematch.figures
 import com.bysnstudio.posematch.isNear
 import com.bysnstudio.posematch.overlay.Placement
 import com.bysnstudio.posematch.plain
@@ -24,7 +26,7 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35])
+@Config(sdk = [35], shadows = [FakeVideoReader::class])
 class PoseStoreTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val store = PoseStore(app)
@@ -90,6 +92,53 @@ class PoseStoreTest {
         assertNotNull(store.photo(uri, 100))
         FakeGallery.delete(app, "photo.jpg")
         assertNull(store.photo(uri, 200))
+    }
+
+    @Test fun takesInAVideoTheRightWayUp() = runBlocking {
+        val pose = store.import(FakeGallery.addVideo(app, "dance.mp4", 1200, 900, turn = 90, length = 4000))!!
+        assertTrue(pose.isVideo)
+        assertEquals(4000, pose.length)
+        assertEquals(0.75f, pose.aspect, 0.001f)
+        assertTrue(store.file(pose).exists())
+        assertEquals(4 / 3f, store.import(FakeGallery.addVideo(app, "wide.mp4", turn = 180))!!.aspect, 0.001f)
+    }
+
+    @Test fun readsTheMomentAskedFor() = runBlocking {
+        val pose = store.import(FakeGallery.addVideo(app, "dance.mp4"))!!
+        for (second in 0..3) {
+            val sky = figures[second].draw(30, 40).getPixel(0, 0)
+            assertTrue(store.picture(pose, 400, second * 1000 + 500)!!.isNear(2, 2, sky))
+        }
+        assertNotNull("the very end has no frame of its own", store.picture(pose, 400, 4000))
+        assertEquals(400, store.picture(pose, 400)!!.height)
+    }
+
+    @Test fun remembersWhereAVideoStoodStill() = runBlocking {
+        val pose = store.import(FakeGallery.addVideo(app, "dance.mp4"))!!
+        val library = Library().add(listOf(pose)).pause(pose.id, 2500).record(Shot("content://photo/1", pose.id, Placement(), 1200))
+        store.save(library)
+        assertEquals(library, PoseStore(app).load())
+        assertNull(library.pause(pose.id, null).toJson().toLibrary().selected!!.pausedAt)
+    }
+
+    @Test fun leavesNothingBehindFromAVideoItCannotPlay() = runBlocking {
+        val broken = FakeGallery.addVideo(app, "broken.mp4")
+        File(app.cacheDir, "gallery/broken.mp4").writeText("noise")
+        assertNull(store.import(broken))
+        assertEquals(0, File(app.filesDir, "poses").listFiles().orEmpty().size)
+    }
+
+    @Test fun readsListsFromBeforeThereWereVideos() {
+        val at = """{"x":0,"y":0,"scale":1,"rotation":0,"flipped":false}"""
+        val old = """{"selected":"a","opacity":0.4,"lines":false,"poses":[{"id":"a","file":"a.jpg","aspect":0.75,"at":$at}],""" +
+            """"shots":[{"uri":"content://photo/1","pose":"a","at":$at}]}"""
+        assertEquals(Library().add(listOf(Pose("a", "a.jpg", 0.75f))).record(Shot("content://photo/1", "a", Placement())), old.toLibrary())
+    }
+
+    @Test fun aDamagedListKeepsTheVideosToo() = runBlocking {
+        val pose = store.import(FakeGallery.addVideo(app, "dance.mp4"))!!
+        File(app.filesDir, "library.json").writeText("{ not json")
+        assertEquals(listOf(pose), store.load().poses)
     }
 
     @Test fun exportPutsThePoseWhereTheOverlayHadIt() {

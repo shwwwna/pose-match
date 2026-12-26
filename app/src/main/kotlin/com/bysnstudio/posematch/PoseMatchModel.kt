@@ -24,6 +24,7 @@ import com.bysnstudio.posematch.camera.TimerSetting
 import com.bysnstudio.posematch.camera.after
 import com.bysnstudio.posematch.overlay.Placement
 import com.bysnstudio.posematch.reference.Library
+import com.bysnstudio.posematch.reference.PosePlayer
 import com.bysnstudio.posematch.reference.PoseStore
 import com.bysnstudio.posematch.reference.Shot
 import com.bysnstudio.posematch.reference.pairPicture
@@ -78,6 +79,9 @@ class PoseMatchModel(private val app: Application) : AndroidViewModel(app) {
         private set
     var savingPair by mutableStateOf(false)
         private set
+
+    /** What plays the chosen pose, when that is a video and it's on the screen. */
+    var player by mutableStateOf<PosePlayer?>(null)
 
     /** Goes up by one with every photo, so the screen can blink. */
     var shutterCount by mutableIntStateOf(0)
@@ -145,7 +149,7 @@ class PoseMatchModel(private val app: Application) : AndroidViewModel(app) {
     fun remove(id: String) {
         val before = library
         change { remove(id) }
-        notice = Notice(R.string.pose_removed) { change { before } }
+        notice = Notice(R.string.pose_removed) { change { restore(id, before) } }
     }
 
     /** Moves the overlay. Saved only once the fingers lift, see [placed]. */
@@ -162,6 +166,17 @@ class PoseMatchModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun adjust(edit: Placement.() -> Placement) = change {
         selected?.let { place(it.id, it.placement.edit()) } ?: this
+    }
+
+    /** Freezes a video pose where it is, or lets it go on from there. */
+    fun playOrPause() = change {
+        selected?.let { pause(it.id, if (it.pausedAt == null) player?.now ?: 0 else null) } ?: this
+    }
+
+    /** Freezes a video pose at [time]. Saved only once the finger lifts, see [placed]. */
+    fun scrub(time: Int) {
+        val id = library.selectedId ?: return
+        library = library.pause(id, time)
     }
 
     fun toggleLock() {
@@ -257,14 +272,17 @@ class PoseMatchModel(private val app: Application) : AndroidViewModel(app) {
 
     private suspend fun takePhoto() {
         val pose = library.selected
+        val player = player
+        var time = pose?.pausedAt ?: 0
         saving = true
         try {
             val uri = camera.takePhoto(setup.front) {
+                if (player != null) time = player.now
                 shutterCount++
                 sounds.shutter()
             }
             if (pose == null) notice = Notice(R.string.photo_saved)
-            else record(Shot(uri.toString(), pose.id, pose.placement))
+            else record(Shot(uri.toString(), pose.id, pose.placement, time))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -280,6 +298,8 @@ class PoseMatchModel(private val app: Application) : AndroidViewModel(app) {
     private fun startVideo() {
         recordsSound = app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         sounds.videoStart()
+        // Each take starts together with the pose, so you can follow it from the beginning.
+        player?.restart()
         camera.startVideo(recordsSound) { saved ->
             sounds.videoStop()
             notice = Notice(if (saved) R.string.video_saved else R.string.video_failed)
@@ -297,7 +317,7 @@ class PoseMatchModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             notice = try {
                 withContext(Dispatchers.Default) {
-                    val reference = checkNotNull(store.picture(pose, PAIR_SIZE)) { "The pose is missing" }
+                    val reference = checkNotNull(store.picture(pose, PAIR_SIZE, shot.time)) { "The pose is missing" }
                     val photo = checkNotNull(store.photo(shot.uri, PAIR_SIZE)) { "The photo is missing" }
                     val pair = pairPicture(reference, shot.placement, photo)
                     withContext(Dispatchers.IO) { Gallery.savePair(app, pair) }

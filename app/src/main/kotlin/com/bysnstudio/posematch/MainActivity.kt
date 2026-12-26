@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
         model.cancelTimer()
     }
 
-    /** Pictures shared from another app become poses. */
+    /** Photos and videos shared from another app become poses. */
     private fun receive(intent: Intent) {
         val shared = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
             refused = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
         }
         val picker = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { model.addPoses(it) }
-        val addPoses = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+        val addPoses = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageAndVideo)) }
 
         Box(Modifier.fillMaxSize().background(Ink)) {
             when {

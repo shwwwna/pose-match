@@ -67,8 +67,9 @@ abstract class ScreenTest {
     }
 
     protected fun addPoses(count: Int = figures.size) {
+        val before = model.library.poses.size
         model.addPoses(List(count) { FakeGallery.add(app, "pose$it.jpg", figures[it % figures.size].draw(if (it == 1) 1200 else 900, if (it == 1) 900 else 1200)) })
-        waitFor { !model.importing && model.library.poses.size == count }
+        waitFor { !model.importing && model.library.poses.size == before + count }
     }
 
     protected fun show(content: @Composable () -> Unit) = rule.setContent {
