@@ -14,15 +14,21 @@ android {
         applicationId = "com.bysnstudio.posematch"
         minSdk = 29
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.1.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.maxParallelForks = 3
+            it.maxHeapSize = "2g"
+        }
+    }
 }
 
 kotlin {
@@ -35,6 +41,8 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.compose)
+    implementation(libs.camera.extensions)
+    implementation(libs.camera.video)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     testImplementation(libs.junit)

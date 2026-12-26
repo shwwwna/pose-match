@@ -1,4 +1,105 @@
 <resources>
     <string name="app_name">Pose Match</string>
-    <string name="placeholder">Nothing here yet. See HANDOFF.md.</string>
+
+    <!-- Permission -->
+    <string name="permission_title">Pose Match is a camera</string>
+    <string name="permission_body">Allow camera access to see your pose over the live view. Photos and poses stay on this phone.</string>
+    <string name="permission_settings_body">Camera access is turned off. In Settings, open Permissions, then Camera, and allow it.</string>
+    <string name="permission_allow">Allow camera</string>
+    <string name="permission_settings">Open Settings</string>
+
+    <!-- Camera screen -->
+    <string name="empty_title">Add poses to copy</string>
+    <string name="empty_body">Pick several photos at once. They line up below, ready to tap.</string>
+    <string name="add_poses">Add poses</string>
+    <string name="all_poses">All poses</string>
+    <string name="pose_number">Pose %1$d of %2$d</string>
+    <string name="pose_done">Photo taken</string>
+    <string name="tag_moving">Moving pose</string>
+    <string name="tag_locked">Pose locked</string>
+    <string name="lock">Lock pose</string>
+    <string name="lock_on">Locked. Pinching zooms the camera</string>
+    <string name="lock_off">Unlocked. Pinching resizes the pose</string>
+    <string name="hide_pose">Hold to hide the pose</string>
+    <string name="hide_toggle">Hide or show</string>
+    <string name="opacity">Pose opacity</string>
+    <string name="mirror_pose">Mirror pose</string>
+    <string name="reset_pose">Reset position</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="compare_last">Compare last photo</string>
+    <string name="take_photo">Take photo</string>
+    <string name="start_video">Start recording</string>
+    <string name="stop_video">Stop recording</string>
+    <string name="pause_video">Pause recording</string>
+    <string name="resume_video">Resume recording</string>
+    <string name="cancel_timer">Cancel timer</string>
+    <string name="no_sound">no sound</string>
+    <string name="zoom_to">Zoom %1$s times</string>
+    <string name="brightness">Brightness</string>
+    <string name="hold_still">Hold still</string>
+
+    <string name="flash">Flash</string>
+    <string name="flash_off">Off</string>
+    <string name="flash_auto">Auto</string>
+    <string name="flash_on">On</string>
+    <string name="flash_torch">Light stays on</string>
+    <string name="timer">Timer</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_seconds">%1$d seconds</string>
+    <string name="photo_shape">Photo shape</string>
+    <string name="video_size">Video quality</string>
+    <string name="lines">Grid lines</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <string name="mode_video">Video</string>
+    <string name="mode_photo">Photo</string>
+    <string name="mode_pro">Pro</string>
+    <string name="mode_hdr">HDR</string>
+    <string name="mode_night">Night</string>
+    <string name="mode_portrait">Portrait</string>
+
+    <string name="pro_iso">ISO</string>
+    <string name="pro_shutter">Speed</string>
+    <string name="pro_balance">White</string>
+    <string name="pro_focus">Focus</string>
+    <string name="auto">Auto</string>
+    <string name="balance_daylight">Sun</string>
+    <string name="balance_cloudy">Cloud</string>
+    <string name="balance_shade">Shade</string>
+    <string name="balance_bulb">Bulb</string>
+    <string name="balance_fluorescent">Tube</string>
+
+    <string name="problem_in_use">Another app is using the camera. Close it and come back.</string>
+    <string name="problem_blocked">The camera is switched off for this phone. Check the camera switch in Quick Settings.</string>
+    <string name="problem_failed">The camera didn\'t start. Leave Pose Match and come back to try again.</string>
+
+    <!-- Notices -->
+    <string name="photo_failed">The photo wasn\'t saved. Check that the phone has free space, then try again.</string>
+    <string name="photo_saved">Saved to your gallery</string>
+    <string name="video_saved">Video saved to your gallery</string>
+    <string name="video_failed">The video wasn\'t saved. Check that the phone has free space, then try again.</string>
+    <string name="import_failed">Some pictures couldn\'t be opened and were skipped.</string>
+    <string name="mode_missing">This camera doesn\'t offer that mode.</string>
+    <string name="pose_removed">Pose removed</string>
+    <string name="undo">Undo</string>
+    <string name="pair_saved">Comparison saved to your gallery</string>
+    <string name="pair_failed">The comparison wasn\'t saved. Check that the phone has free space, then try again.</string>
+
+    <!-- All poses -->
+    <string name="back">Back</string>
+    <string name="edit">Edit</string>
+    <string name="done">Done</string>
+    <string name="remove_pose">Remove pose %1$d</string>
+
+    <!-- Compare -->
+    <string name="compare">Compare</string>
+    <string name="side_by_side">Side by side</string>
+    <string name="swap">Hold to swap</string>
+    <string name="swap_hint">Hold the photo to see the pose</string>
+    <string name="your_photo">Your photo</string>
+    <string name="the_pose">The pose</string>
+    <string name="save_pair">Save both as one image</string>
+    <string name="photo_gone">This photo is no longer in your gallery.</string>
+    <string name="photo_number">Photo %1$d of %2$d</string>
 </resources>
