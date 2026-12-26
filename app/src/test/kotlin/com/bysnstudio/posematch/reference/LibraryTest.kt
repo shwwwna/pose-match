@@ -24,6 +24,29 @@ class LibraryTest {
         assertNull(Library().add(listOf(pose("a"))).remove("a").selectedId)
     }
 
+    @Test fun undoingARemovalKeepsWhatHappenedSince() {
+        val before = three.select("b").record(Shot("1", "a", Placement())).record(Shot("2", "b", Placement()))
+        val after = before.remove("b").record(Shot("3", "c", Placement())).place("c", Placement(scale = 2f)).add(listOf(pose("d")))
+        val back = after.restore("b", before)
+        assertEquals(listOf("a", "b", "c", "d"), back.poses.map { it.id })
+        assertEquals(listOf("3", "2", "1"), back.shots.map { it.uri })
+        assertEquals(2f, back.pose("c")!!.placement.scale)
+        assertEquals("b", back.selectedId)
+        assertEquals(back, back.restore("b", before))
+        assertEquals("only what was selected is selected again", "d", after.restore("b", before.select("a")).selectedId)
+    }
+
+    @Test fun undoWorksOnceEverythingElseIsGoneToo() {
+        assertEquals(listOf("c"), three.remove("a").remove("b").remove("c").restore("c", three).poses.map { it.id })
+    }
+
+    @Test fun aVideoStandsStillWithinItsLength() {
+        val library = Library().add(listOf(Pose("v", "v.mp4", 0.75f, length = 4000), pose("a")))
+        assertEquals(1500, library.pause("v", 1500).pose("v")!!.pausedAt)
+        assertEquals(3900, library.pause("v", 9000).pose("v")!!.pausedAt)
+        assertNull(library.pause("v", 1500).pause("v", null).pose("v")!!.pausedAt)
+    }
+
     @Test fun eachPoseKeepsItsOwnPosition() {
         val moved = three.place("b", Placement(scale = 2f))
         assertEquals(1f, moved.select("a").selected!!.placement.scale)

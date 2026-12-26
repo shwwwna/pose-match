@@ -104,7 +104,7 @@ fun CompareScreen(model: PoseMatchModel) {
         }
 
         val photo = rememberPhoto(model.store, shot.uri, 2048)
-        val reference = rememberPose(model.store, pose, 1600)
+        val reference = rememberPose(model.store, pose, 1600, shot.time)
         Box(Modifier.weight(1f).fillMaxWidth().padding(12.dp), Alignment.Center) {
             when {
                 photo is Photo.Gone -> {

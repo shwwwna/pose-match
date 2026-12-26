@@ -1,8 +1,9 @@
 # Pose Match
 
-An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing.
+An Android camera that shows a faint reference photo or video over the live view, so you can copy its pose and framing.
 
 - Load a whole set of poses and switch with one tap. Each remembers where you placed it.
+- A pose can be a video too. It loops without sound, and you can freeze it on the moment you want.
 - Drag, pinch and twist a pose to line it up, then lock it.
 - Photos save to the gallery without the pose in them, framed exactly like the preview.
 - Compare the photo with the pose side by side, and save both as one image.

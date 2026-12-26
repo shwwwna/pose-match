@@ -79,13 +79,25 @@ class MainActivityTest {
         }
     }
 
+    @Test @Config(shadows = [FakeVideoReader::class])
+    fun takesInASharedVideo() {
+        allowCamera()
+        val one = Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, FakeGallery.addVideo(app, "dance.mp4"))
+        assertTrue("offered when sharing a video", app.packageManager.queryIntentActivities(one, 0).any { it.activityInfo.name == MainActivity::class.java.name })
+        ActivityScenario.launch<MainActivity>(one.setClass(app, MainActivity::class.java)).use { scenario ->
+            waitFor { scenario.model { it.library.poses.size == 1 && !it.importing } }
+            rule.onNodeWithContentDescription("Video pose 1 of 1").assertIsDisplayed()
+            rule.onNodeWithContentDescription("Freeze pose").assertIsDisplayed()
+        }
+    }
+
     @Test fun saysSoWhenASharedPictureIsUnreadable() {
         allowCamera()
         val one = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("image/*")
             .putExtra(Intent.EXTRA_STREAM, Uri.parse("content://test.gallery/none.jpg"))
         ActivityScenario.launch<MainActivity>(one).use {
             waitFor { it.model { model -> model.notice != null } }
-            rule.onNodeWithText("Some pictures couldn't be opened and were skipped.").assertIsDisplayed()
+            rule.onNodeWithText("Some photos or videos couldn't be added and were skipped.").assertIsDisplayed()
         }
     }
 

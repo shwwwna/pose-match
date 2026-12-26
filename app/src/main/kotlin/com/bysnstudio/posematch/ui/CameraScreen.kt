@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -135,7 +136,12 @@ private fun Controls(model: PoseMatchModel, turn: Float, onAddPoses: () -> Unit)
         PoseStrip(model, onAddPoses)
         if (model.setup.mode == CameraMode.Pro) ProRow(model, tuning) { tuning = if (tuning == it) null else it }
         val setting = tuning
-        if (setting != null) ProSlider(model, setting) else PoseTools(model, turn)
+        if (setting != null) {
+            ProSlider(model, setting)
+        } else {
+            model.library.selected?.let { if (it.isVideo) VideoPoseTools(model, it, turn) }
+            PoseTools(model, turn)
+        }
         ShutterRow(model, turn)
         ModeRow(model)
     }
@@ -158,9 +164,14 @@ private fun Viewfinder(model: PoseMatchModel, turn: Int, iconTurn: Float, onAddP
     Box(Modifier.aspectRatio(camera.frameAspect).background(Color.Black)) {
         viewfinder(Modifier.fillMaxSize())
 
-        val picture = pose?.let { rememberPose(model.store, it, 1600) }
-        if (pose != null && picture != null && !model.hidden) {
-            PoseOverlay(picture, pose.placement, Modifier.fillMaxSize(), model.library.opacity, turn)
+        when {
+            pose == null -> Unit
+            // Stays there while hidden, or it would start over each time.
+            pose.isVideo -> key(pose.id) { VideoPose(model, pose, if (model.hidden) 0f else model.library.opacity, turn) }
+            else -> {
+                val picture = rememberPose(model.store, pose, 1600)
+                if (picture != null && !model.hidden) PoseOverlay(picture, pose.placement, Modifier.fillMaxSize(), model.library.opacity, turn)
+            }
         }
         if (model.library.lines) GridLines()
 
@@ -493,10 +504,15 @@ private fun PoseStrip(model: PoseMatchModel, onAddPoses: () -> Unit) = Row(
         if (chosen >= 0) list.animateScrollToItem((chosen - 1).coerceAtLeast(0))
     }
     ToolButton(stringResource(R.string.add_poses), onAddPoses, icon = R.drawable.ic_add, lit = true, color = PoseYellow)
+    if (model.importing) {
+        // Copying a long video takes a moment.
+        val label = stringResource(R.string.adding_poses)
+        CircularProgressIndicator(Modifier.padding(horizontal = 8.dp).size(28.dp).semantics { contentDescription = label }, PoseYellow)
+    }
     LazyRow(Modifier.weight(1f), list, PaddingValues(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         itemsIndexed(library.poses, key = { _, pose -> pose.id }) { index, pose ->
             PoseSticker(
-                model.store, pose, stringResource(R.string.pose_number, index + 1, library.poses.size),
+                model.store, pose, poseLabel(pose, index, library.poses.size),
                 selected = index == chosen, done = pose.id in library.finished, doneLabel = stringResource(R.string.pose_done),
                 onClick = { model.select(pose.id) },
                 modifier = Modifier.size(52.dp, 64.dp), lean = if (index % 2 == 0) -4f else 4f,
@@ -542,6 +558,7 @@ private fun PoseTools(model: PoseMatchModel, turn: Float) = Row(
         stringResource(R.string.mirror_pose), model::mirrorPose, icon = R.drawable.ic_mirror, turn = turn,
         lit = pose.placement.flipped, color = PoseYellow, state = stringResource(if (pose.placement.flipped) R.string.on else R.string.off),
     )
+    ToolButton(stringResource(R.string.remove_this_pose), { model.remove(pose.id) }, icon = R.drawable.ic_remove, turn = turn)
 }
 
 @Composable

@@ -10,10 +10,11 @@
 
     <!-- Camera screen -->
     <string name="empty_title">Add poses to copy</string>
-    <string name="empty_body">Pick several photos at once. They line up below, ready to tap.</string>
+    <string name="empty_body">Pick several photos or videos at once. They line up below, ready to tap.</string>
     <string name="add_poses">Add poses</string>
     <string name="all_poses">All poses</string>
     <string name="pose_number">Pose %1$d of %2$d</string>
+    <string name="video_pose_number">Video pose %1$d of %2$d</string>
     <string name="pose_done">Photo taken</string>
     <string name="tag_moving">Moving pose</string>
     <string name="tag_locked">Pose locked</string>
@@ -24,6 +25,11 @@
     <string name="hide_toggle">Hide or show</string>
     <string name="opacity">Pose opacity</string>
     <string name="mirror_pose">Mirror pose</string>
+    <string name="remove_this_pose">Remove pose</string>
+    <string name="play_pose">Play pose</string>
+    <string name="freeze_pose">Freeze pose</string>
+    <string name="pose_time">Moment in the pose video</string>
+    <string name="adding_poses">Adding poses</string>
     <string name="reset_pose">Reset position</string>
     <string name="switch_camera">Switch camera</string>
     <string name="compare_last">Compare last photo</string>
@@ -79,7 +85,7 @@
     <string name="photo_saved">Saved to your gallery</string>
     <string name="video_saved">Video saved to your gallery</string>
     <string name="video_failed">The video wasn\'t saved. Check that the phone has free space, then try again.</string>
-    <string name="import_failed">Some pictures couldn\'t be opened and were skipped.</string>
+    <string name="import_failed">Some photos or videos couldn\'t be added and were skipped.</string>
     <string name="mode_missing">This camera doesn\'t offer that mode.</string>
     <string name="pose_removed">Pose removed</string>
     <string name="undo">Undo</string>

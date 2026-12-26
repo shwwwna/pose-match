@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -168,6 +169,13 @@ fun PoseSticker(
                 )
             }
         }
+        if (pose.isVideo) {
+            Icon(
+                painterResource(com.bysnstudio.posematch.R.drawable.ic_play), null,
+                Modifier.align(Alignment.BottomStart).size(20.dp).clip(CircleShape).background(PoseYellow).padding(3.dp),
+                Ink,
+            )
+        }
         if (done) {
             Icon(
                 painterResource(com.bysnstudio.posematch.R.drawable.ic_check), null,
@@ -181,6 +189,11 @@ fun PoseSticker(
 private fun androidx.compose.ui.semantics.SemanticsPropertyReceiver.selected(value: Boolean) {
     this[androidx.compose.ui.semantics.SemanticsProperties.Selected] = value
 }
+
+@Composable
+fun poseLabel(pose: Pose, index: Int, count: Int) = stringResource(
+    if (pose.isVideo) com.bysnstudio.posematch.R.string.video_pose_number else com.bysnstudio.posematch.R.string.pose_number, index + 1, count,
+)
 
 /** Draws the reference exactly where [placement] puts it, cropped to this composable's area. */
 @Composable
@@ -197,10 +210,10 @@ fun PoseOverlay(picture: ImageBitmap, placement: Placement, modifier: Modifier =
     }
 
 @Composable
-fun rememberPose(store: PoseStore, pose: Pose, longSide: Int): ImageBitmap? {
-    var picture by remember(pose.file, longSide) { mutableStateOf(store.pictureNow(pose, longSide)?.asImageBitmap()) }
-    LaunchedEffect(pose.file, longSide) {
-        if (picture == null) picture = store.picture(pose, longSide)?.asImageBitmap()
+fun rememberPose(store: PoseStore, pose: Pose, longSide: Int, time: Int? = null): ImageBitmap? {
+    var picture by remember(pose.file, longSide, time) { mutableStateOf(store.pictureNow(pose, longSide, time)?.asImageBitmap()) }
+    LaunchedEffect(pose.file, longSide, time) {
+        if (picture == null) picture = store.picture(pose, longSide, time)?.asImageBitmap()
     }
     return picture
 }

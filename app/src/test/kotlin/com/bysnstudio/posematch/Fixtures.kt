@@ -9,9 +9,12 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.media.ExifInterface
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import org.robolectric.Robolectric
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import java.io.File
 
 /** Stands in for the gallery: serves pictures to the app the way another app would. */
@@ -19,7 +22,7 @@ class FakeGallery : ContentProvider() {
     override fun onCreate() = true
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
         ParcelFileDescriptor.open(File(folder(context!!.applicationContext as Application), uri.lastPathSegment!!), ParcelFileDescriptor.MODE_READ_ONLY)
-    override fun getType(uri: Uri) = "image/*"
+    override fun getType(uri: Uri) = if (uri.lastPathSegment!!.endsWith("mp4")) "video/mp4" else "image/*"
     override fun query(uri: Uri, columns: Array<String>?, where: String?, args: Array<String>?, order: String?) = null
     override fun insert(uri: Uri, values: ContentValues?) = null
     override fun update(uri: Uri, values: ContentValues?, where: String?, args: Array<String>?) = 0
@@ -46,8 +49,43 @@ class FakeGallery : ContentProvider() {
             return Uri.parse("content://$AUTHORITY/$name")
         }
 
+        /** A pretend video that only [FakeVideoReader] understands. [width] and [height] are as filmed, before turning. */
+        fun addVideo(app: Application, name: String, width: Int = 1200, height: Int = 900, turn: Int = 90, length: Int = 4000): Uri {
+            File(folder(app), name).writeText("fake $width $height $turn $length")
+            return Uri.parse("content://$AUTHORITY/$name")
+        }
+
         fun delete(app: Application, name: String) = File(folder(app), name).delete()
     }
+}
+
+/** Stands in for the phone's video decoder. The videos show the next of the [figures] every second. */
+@Implements(MediaMetadataRetriever::class)
+class FakeVideoReader {
+    private lateinit var facts: List<Int>
+
+    @Implementation fun setDataSource(path: String) {
+        val words = File(path).readText().split(" ")
+        if (words[0] != "fake") throw RuntimeException("setDataSource failed: status = 0x80000000")
+        facts = words.drop(1).map { it.toInt() }
+    }
+
+    @Implementation fun extractMetadata(key: Int): String? = when (key) {
+        MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH -> "${facts[0]}"
+        MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT -> "${facts[1]}"
+        MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION -> "${facts[2]}"
+        MediaMetadataRetriever.METADATA_KEY_DURATION -> "${facts[3]}"
+        else -> null
+    }
+
+    @Implementation fun getScaledFrameAtTime(time: Long, option: Int, width: Int, height: Int): Bitmap? {
+        if (time >= facts[3] * 1000L) return null
+        val (wide, tall) = if (facts[2] % 180 == 0) facts[0] to facts[1] else facts[1] to facts[0]
+        val scale = minOf(width.toFloat() / wide, height.toFloat() / tall)
+        return figures[(time / 1_000_000).toInt() % figures.size].draw((wide * scale).toInt(), (tall * scale).toInt())
+    }
+
+    @Implementation fun release() = Unit
 }
 
 fun plain(width: Int, height: Int, color: Int): Bitmap =

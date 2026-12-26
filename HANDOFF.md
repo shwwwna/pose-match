@@ -5,7 +5,7 @@ Last updated 2026-12-26.
 **Start here:** milestones 1 to 3 are built and pass their tests, but **nothing has run on a phone yet**. Next is the owner's try-out: the [phone checklist](#phone-checklist), then the 5-pose test. Don't add features before that.
 
 ## What it is
-An Android camera that shows a faint reference photo over the live view, so you can copy its pose and framing. For cosplay and client shoots.
+An Android camera that shows a faint reference photo or video over the live view, so you can copy its pose and framing. For cosplay and client shoots.
 
 ## Decisions
 | Topic | Decision | By |
@@ -16,6 +16,8 @@ An Android camera that shows a faint reference photo over the live view, so you 
 | Android version | 10 and up, so photos save to the gallery without a storage permission | Owner, 2026-12-26 |
 | Main user | A photographer, and the owner alone on a tripod, about equally. Timer and camera switch stay on the main screen | Owner, 2026-12-26 |
 | Poses | Several at once, easy to switch between | Owner, 2026-12-26 |
+| Video poses | A pose can be a video | Owner, 2026-12-26 |
+| How video poses behave | They loop without sound. A playing one starts over with each recording, and a frozen one stays put | Claude, not yet reviewed |
 | Camera | Full function: flash, zoom, brightness, grid, photo shapes, video, manual controls, and the phone's own Night, HDR and Portrait. No RAW | Owner, 2026-12-26 |
 | Look | Bold and playful | Owner, 2026-12-26 |
 | Order of work | Build milestones 1 to 3 together, then test once | Owner, 2026-12-26 |
@@ -23,12 +25,16 @@ An Android camera that shows a faint reference photo over the live view, so you 
 | Application ID | `com.bysnstudio.posematch`. It can't change after the first release without users reinstalling | Claude, not yet reviewed |
 
 ## How it should work
-1. Pick one or more references from your photos, or share them into the app from another app. They line up in a strip above the shutter. One tap switches, and each pose remembers its own position. A tick marks poses that have a photo.
+1. Pick one or more references from your photos and videos, or share them into the app from another app. They line up in a strip above the shutter. One tap switches, and each pose remembers its own position. A tick marks poses that have a photo.
 2. It appears over the camera at 40% opacity. A slider changes that.
 3. Drag, pinch and twist to line it up. **Lock** freezes it, and pinching then zooms the camera.
 4. Hold a button to hide the reference for a clear look.
 5. Take the photo. It saves to the gallery at full resolution, **without** the reference in it.
 6. Compare the two side by side.
+
+A video pose loops without its sound. Pause it, or slide along the bar under the strip, to freeze it on one moment. Each video remembers where it was frozen. The comparison uses the moment that was on screen when the photo was taken.
+
+The bin next to the mirror button removes the pose in use, with an undo. The photos taken with it stay in the gallery.
 
 Also: flip the reference, front and back camera, a 3 or 10 second timer, volume button or Bluetooth remote as shutter, and a grid of all poses for picking and removing.
 
@@ -65,6 +71,12 @@ CameraX 1.7.0. `camera/CameraSession.kt` is the only file that talks to it.
 - **White balance** offers presets, not degrees Kelvin, which needs per-phone color data before Android 16.
 - **Video stabilization is off** because it crops the video but not the preview.
 
+### Video poses
+- **Playback** is Android's own `MediaPlayer` on a `TextureView`, in `reference/PosePlayer.kt` and `ui/VideoPose.kt`. The usual `SurfaceView` can't be see-through or turned.
+- **A still covers for it** until the video draws its first frame, and for good if the video won't play.
+- **The app keeps a full copy** of each video, at its original size. Shrinking them would take about as long as watching them.
+- **In the background** the screen stops updating, so the player is told to stop directly.
+
 ### Traps
 - **Photo picker access is temporary.** Copy the reference into app storage right away, scaled to about 2048px on the long side.
 - **Sideways references.** Apply the EXIF orientation when copying.
@@ -81,7 +93,7 @@ CameraX 1.7.0. `camera/CameraSession.kt` is the only file that talks to it.
 app/src/main/kotlin/com/bysnstudio/posematch/
   camera/     CameraX setup, capture, saving
   overlay/    Position, scale and rotation math (pure Kotlin, unit tested)
-  reference/  Import, downscale, pose list, side by side picture
+  reference/  Import, downscale, pose list, video poses, side by side picture
   ui/         Camera screen, Pro controls, all poses, compare
   PoseMatchModel.kt   App state and what the buttons do
 ```
@@ -121,9 +133,13 @@ Tests can't cover these. Try them on the Samsung first.
 5. Pro: the picture changes with each slider, and the saved photo matches it.
 6. Video plays back with sound and the right way up. Try pausing, and switching poses mid-video.
 7. Volume buttons take a photo.
-8. The controls are readable in sunlight and reachable with one hand.
+8. A video pose plays smoothly over the camera, the right way up, also while recording. Its colors look normal if it was filmed in HDR.
+9. Freezing a video pose, taking a photo and comparing shows the same moment you froze.
+10. A long video (several minutes, 4K) can be added without a long wait.
+11. The controls are readable in sunlight and reachable with one hand.
 
 ## Status
+- 2026-12-26: video poses, and a remove button on the camera screen. Not run on a phone; tests (87 pass) only cover what the app asks of the video player, not real playback.
 - 2026-12-26: milestones 1 to 3 built, plus the full camera. 62 tests pass. Not run on a phone.
 - 2026-12-24: repo set up with a starter app.
 
