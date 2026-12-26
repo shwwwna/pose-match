@@ -1,0 +1,89 @@
+# Push a tag like v0.1.1 to build the signed APK and publish it as a GitHub Release.
+name: Release APK
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # People may already have installed it, so a published APK is never replaced. Use a new version instead.
+      - name: Check whether this version already has its APK
+        id: check
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' 2> /dev/null | grep -qx PoseMatch.apk; then
+            echo "::notice::$GITHUB_REF_NAME already has PoseMatch.apk, so there is nothing to do."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the signing secrets
+        if: steps.check.outputs.done != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD under Settings > Secrets and variables > Actions, then run this again."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.done != 'true'
+
+      - name: Check that the tag matches the app's version
+        if: steps.check.outputs.done != 'true'
+        run: |
+          version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but app/build.gradle.kts says $version. Raise versionCode and versionName first."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.done != 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.check.outputs.done != 'true'
+
+      # A release can't be taken back from phones that installed it, so nothing is published if a test fails.
+      - name: Run tests
+        if: steps.check.outputs.done != 'true'
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Build the signed APK
+        if: steps.check.outputs.done != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > posematch-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=posematch-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=posematch
+          keyPassword=$KEYSTORE_PASSWORD
+          EOF
+          ./gradlew :app:assembleRelease
+
+      # The file name stays the same, so releases/latest/download/PoseMatch.apk always gets the newest one.
+      - name: Publish the release
+        if: steps.check.outputs.done != 'true'
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk PoseMatch.apk
+          # The release already exists if the tag was made on GitHub's "New release" page.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" PoseMatch.apk
+          else
+            gh release create "$GITHUB_REF_NAME" PoseMatch.apk --title "Pose Match $GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
+          fi
